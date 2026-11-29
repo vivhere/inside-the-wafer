@@ -190,7 +190,7 @@
 
   <!-- Minimal Top Bar -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-rule">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="w-full px-4 sm:px-6 lg:px-10 flex flex-wrap items-center justify-between gap-4">
 
       <a
         id="link-back-wafer"
@@ -237,7 +237,7 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+  <main class="w-full px-4 sm:px-6 lg:px-10 py-8 sm:py-12">
 
     <!-- ===================================================================== -->
     <!-- STEP 1: PICK A CHIP (Clean list + live die schematic preview)         -->
@@ -256,7 +256,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        <!-- Left: Clean row selector (no 2x2 AI card grid) -->
+        <!-- Left: Clean row selector -->
         <div id="mission-grid" class="lg:col-span-7 border-t border-b border-rule divide-y divide-rule"></div>
 
         <!-- Right: Live Schematic & Spec Preview -->
@@ -403,7 +403,7 @@
               <span id="probe-badge" class="text-[11px] text-muted">Untested</span>
             </div>
 
-            <div class="relative w-full max-w-[265px] mx-auto aspect-square flex items-center justify-center">
+            <div class="relative w-full max-w-[360px] mx-auto aspect-square flex items-center justify-center">
               <svg id="wafer-svg" viewBox="0 0 300 300" class="w-full h-full">
                 <defs>
                   <clipPath id="wafer-clip">
@@ -451,7 +451,7 @@
               <span id="floorplan-dims" class="font-mono text-xs text-muted">10.0 × 10.0 mm</span>
             </div>
 
-            <div class="w-full max-w-[265px] mx-auto aspect-square flex items-center justify-center">
+            <div class="w-full max-w-[360px] mx-auto aspect-square flex items-center justify-center">
               <svg id="floorplan-svg" viewBox="0 0 260 260" class="w-full h-full"></svg>
             </div>
 
@@ -476,7 +476,7 @@
         <p id="crisis-specs" class="font-mono text-xs text-muted mt-1.5"></p>
       </div>
 
-      <div class="bg-faint border-l-2 border-ink px-5 py-4 mb-7 max-w-3xl">
+      <div class="bg-faint border-l-2 border-ink px-5 py-4 mb-7">
         <h3 id="crisis-title" class="text-base sm:text-lg font-semibold text-ink"></h3>
         <p id="crisis-body" class="text-sm text-muted mt-1.5 leading-relaxed"></p>
       </div>
@@ -601,7 +601,7 @@
               </div>
             </div>
 
-            <div class="relative mx-auto max-w-[490px] rounded-2xl sm:rounded-full border border-rule bg-faint p-4 sm:p-9">
+            <div class="relative mx-auto max-w-[580px] rounded-2xl sm:rounded-full border border-rule bg-faint p-4 sm:p-9">
               <div class="hidden sm:block absolute inset-2.5 rounded-full border border-dashed border-rule pointer-events-none"></div>
 
               <div class="relative z-10 space-y-2">
@@ -657,7 +657,7 @@
       Research: '#research',
     };
 
-    /* 18 concise, plain-English terms (no em-dashes) */
+    /* 18 concise, plain-English terms */
     const GLOSSARY_TERMS = [
       { id: 'wafer', term: 'Silicon wafer (300mm)', cat: 'Basics', def: 'A thin, polished disc of pure silicon about 300 mm across. Hundreds of identical chips are printed onto one disc at once.' },
       { id: 'die', term: 'Die', cat: 'Basics', def: 'One individual rectangular chip cut from a wafer. Larger dies hold more circuitry, so fewer fit per wafer.' },
