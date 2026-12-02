@@ -330,80 +330,8 @@
       animation: termPulse 2s ease-out;
     }
 
-    /* TargetCursor (desktop fine-pointer devices only) */
-    @media (pointer: fine) {
-      body.tc-hide-cursor,
-      body.tc-hide-cursor * {
-        cursor: none !important;
-      }
-    }
-
-    #tc-root {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      mix-blend-mode: difference;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #tc-root.tc-visible {
-      opacity: 1;
-    }
-
-    #tc-dot {
-      position: fixed;
-      top: 0;
-      left: 0;
-      border-radius: 9999px;
-      will-change: transform;
-    }
-
-    #tc-box {
-      position: fixed;
-      top: 0;
-      left: 0;
-      will-change: transform, width, height;
-    }
-
-    .tc-corner {
-      position: absolute;
-      box-sizing: border-box;
-      border-style: solid;
-      border-color: #ffffff;
-      transition: border-color 0.15s ease;
-    }
-
-    .tc-tl { top: 0; left: 0; }
-    .tc-tr { top: 0; right: 0; }
-    .tc-bl { bottom: 0; left: 0; }
-    .tc-br { bottom: 0; right: 0; }
-
-    #tc-label {
-      position: fixed;
-      top: 0;
-      left: 0;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: #ffffff;
-      color: #000000;
-      font-family: 'IBM Plex Mono', ui-monospace, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      will-change: transform, opacity;
-    }
-
-    #tc-label.tc-label-show {
-      opacity: 1;
-    }
-
     @media print {
-      header, .no-print, #tc-root { display: none !important; }
+      header, .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
     }
   </style>
@@ -1088,8 +1016,8 @@
     }
 
     /**
-     * WAFER_ROUTES: Replace hash values with live URLs to connect
-     * "Back to Wafer" and each wafer block page.
+- WAFER_ROUTES: Replace hash values with live URLs to connect
+- "Back to Wafer" and each wafer block page.
      */
     const WAFER_ROUTES = {
       home: 'https://www.ssaco.org/learning-lab',
@@ -1598,7 +1526,6 @@
           <button
             type="button"
             onclick="selectMission('${m.id}')"
-            data-cursor-label="Select"
             class="spec-surface w-full text-left py-5 px-5 transition cursor-pointer flex items-center gap-5 ${
               selected ? 'bg-accentsoft/90 shadow-xs' : 'bg-white hover:bg-faint/70'
             }"
@@ -1997,7 +1924,6 @@
           <button
             type="button"
             onclick="pickTriage('${d.id}')"
-            data-cursor-label="Choose"
             class="spec-surface text-left p-6 transition cursor-pointer flex flex-col justify-between ${
               picked
                 ? 'bg-accentsoft/80 ring-1 ring-accent'
@@ -2149,7 +2075,6 @@
           <button
             type="button"
             onclick="selectMiniBlock('${key}')"
-            data-cursor-label="${blk.key}"
             class="spec-surface spec-sm relative ${blk.cls} ${ring} p-2.5 text-center flex flex-col items-center justify-center min-h-[68px] transition hover:opacity-95 cursor-pointer focus:outline-none"
           >
             ${isMatched ? `<span class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-accent text-white font-mono text-[10px] font-semibold">#${rank + 1}</span>` : ''}
@@ -2239,237 +2164,6 @@
         console.error('Initialization error:', err);
       }
     });
-  </script>
-
-  <!-- TargetCursor -->
-  <div id="tc-root" aria-hidden="true">
-    <div id="tc-box">
-      <span class="tc-corner tc-tl"></span>
-      <span class="tc-corner tc-tr"></span>
-      <span class="tc-corner tc-bl"></span>
-      <span class="tc-corner tc-br"></span>
-    </div>
-    <div id="tc-dot"></div>
-    <div id="tc-label"></div>
-  </div>
-
-  <script>
-    (function initTargetCursor() {
-      // Disable on touch / coarse-pointer devices
-      if (!window.matchMedia('(pointer: fine)').matches) return;
-
-      const CONFIG = {
-        spinDuration: 2,              // seconds per 360° idle spin
-        hoverDuration: 0.2,           // seconds to snap onto target
-        size: 36,                     // idle reticle size (px)
-        cornerSize: 12,               // bracket length (px)
-        thickness: 3,                 // bracket border width (px)
-        padding: 6,                   // outward padding around target (px)
-        dotSize: 4,                   // center dot diameter (px)
-        cursorColor: '#ffffff',
-        cursorColorOnTarget: '#ffffff',
-        blendMode: 'difference',
-        parallaxOn: true,
-        matchRadius: true,
-        showLabel: true,
-        clickEffect: true,
-        hideDefaultCursor: true,
-        targetSelector: '.cursor-target, button:not(:disabled), a[href], input[type="range"]',
-      };
-
-      const root = document.getElementById('tc-root');
-      const box = document.getElementById('tc-box');
-      const dot = document.getElementById('tc-dot');
-      const labelEl = document.getElementById('tc-label');
-      const corners = {
-        tl: box.querySelector('.tc-tl'),
-        tr: box.querySelector('.tc-tr'),
-        bl: box.querySelector('.tc-bl'),
-        br: box.querySelector('.tc-br'),
-      };
-
-      if (CONFIG.hideDefaultCursor) document.body.classList.add('tc-hide-cursor');
-      root.style.mixBlendMode = CONFIG.blendMode;
-
-      dot.style.width = `${CONFIG.dotSize}px`;
-      dot.style.height = `${CONFIG.dotSize}px`;
-      dot.style.backgroundColor = CONFIG.cursorColor;
-
-      const t = CONFIG.thickness;
-      const cs = CONFIG.cornerSize;
-      Object.values(corners).forEach((el) => {
-        el.style.width = `${cs}px`;
-        el.style.height = `${cs}px`;
-        el.style.borderColor = CONFIG.cursorColor;
-      });
-      corners.tl.style.borderWidth = `${t}px 0 0 ${t}px`;
-      corners.tr.style.borderWidth = `${t}px ${t}px 0 0`;
-      corners.bl.style.borderWidth = `0 0 ${t}px ${t}px`;
-      corners.br.style.borderWidth = `0 ${t}px ${t}px 0`;
-
-      let mouseX = window.innerWidth / 2;
-      let mouseY = window.innerHeight / 2;
-      let boxX = mouseX;
-      let boxY = mouseY;
-      let boxW = CONFIG.size;
-      let boxH = CONFIG.size;
-      let radius = 0;
-      let angle = 0;
-      let lockAngle = 0;
-      let scale = 1;
-
-      let isVisible = false;
-      let isMouseDown = false;
-      let activeTarget = null;
-      let lastTime = performance.now();
-
-      function getTargetLabel(el) {
-        if (!el) return '';
-        if (el.dataset.cursorLabel) return el.dataset.cursorLabel;
-        if (el.classList.contains('glossary-cue')) return 'Define';
-        if (el.id === 'btn-probe') return 'Probe';
-        if (el.id === 'slider-area') return 'Drag';
-        if (el.id === 'btn-reset') return 'Reset';
-        if (el.tagName === 'A') return 'Open';
-        return '';
-      }
-
-      function setCornerColors(color) {
-        Object.values(corners).forEach((el) => { el.style.borderColor = color; });
-        dot.style.backgroundColor = color;
-      }
-
-      function setActiveTarget(el) {
-        if (el === activeTarget) return;
-        activeTarget = el;
-
-        if (activeTarget) {
-          lockAngle = Math.round(angle / 90) * 90;
-          setCornerColors(CONFIG.cursorColorOnTarget);
-
-          const text = CONFIG.showLabel ? getTargetLabel(activeTarget) : '';
-          if (text) {
-            labelEl.textContent = text;
-            labelEl.classList.add('tc-label-show');
-          } else {
-            labelEl.classList.remove('tc-label-show');
-          }
-        } else {
-          setCornerColors(CONFIG.cursorColor);
-          labelEl.classList.remove('tc-label-show');
-        }
-      }
-
-      function resolveTarget(node) {
-        if (!node || !(node instanceof Element)) return null;
-        if (node.closest('input[type="text"], textarea')) return null;
-        const match = node.closest(CONFIG.targetSelector);
-        if (!match || match.disabled) return null;
-        return match;
-      }
-
-      document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-
-        if (!isVisible) {
-          isVisible = true;
-          boxX = mouseX;
-          boxY = mouseY;
-          root.classList.add('tc-visible');
-        }
-
-        setActiveTarget(resolveTarget(e.target));
-      });
-
-      document.addEventListener('mouseleave', () => {
-        isVisible = false;
-        root.classList.remove('tc-visible');
-        setActiveTarget(null);
-      });
-
-      document.addEventListener('mousedown', () => { isMouseDown = true; });
-      document.addEventListener('mouseup', () => { isMouseDown = false; });
-
-      function tick(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        if (activeTarget && (!activeTarget.isConnected || activeTarget.disabled)) {
-          setActiveTarget(null);
-        }
-
-        const snapFactor = 1 - Math.exp(-dt / Math.max(0.02, CONFIG.hoverDuration * 0.35));
-        const idleFollow = 1 - Math.exp(-dt / 0.045);
-
-        let tx = mouseX;
-        let ty = mouseY;
-        let tw = CONFIG.size;
-        let th = CONFIG.size;
-        let tr = 0;
-
-        if (activeTarget) {
-          const rect = activeTarget.getBoundingClientRect();
-          const pad = CONFIG.padding;
-          let px = 0;
-          let py = 0;
-
-          if (CONFIG.parallaxOn && rect.width > 0 && rect.height > 0) {
-            const rx = Math.max(-1, Math.min(1, (mouseX - (rect.left + rect.width / 2)) / (rect.width / 2)));
-            const ry = Math.max(-1, Math.min(1, (mouseY - (rect.top + rect.height / 2)) / (rect.height / 2)));
-            px = rx * 5;
-            py = ry * 5;
-          }
-
-          tx = rect.left + rect.width / 2 + px;
-          ty = rect.top + rect.height / 2 + py;
-          tw = rect.width + pad * 2;
-          th = rect.height + pad * 2;
-
-          if (CONFIG.matchRadius) {
-            const computedR = parseFloat(getComputedStyle(activeTarget).borderRadius) || 0;
-            tr = computedR > 0 ? Math.min(computedR + pad * 0.5, cs, Math.min(tw, th) / 2) : 0;
-          }
-
-          boxX += (tx - boxX) * snapFactor;
-          boxY += (ty - boxY) * snapFactor;
-          boxW += (tw - boxW) * snapFactor;
-          boxH += (th - boxH) * snapFactor;
-          radius += (tr - radius) * snapFactor;
-          angle += (lockAngle - angle) * snapFactor;
-        } else {
-          boxX += (tx - boxX) * idleFollow;
-          boxY += (ty - boxY) * idleFollow;
-          boxW += (tw - boxW) * snapFactor;
-          boxH += (th - boxH) * snapFactor;
-          radius += (0 - radius) * snapFactor;
-          angle += (360 / CONFIG.spinDuration) * dt;
-        }
-
-        const targetScale = CONFIG.clickEffect && isMouseDown ? 0.84 : 1;
-        scale += (targetScale - scale) * (1 - Math.exp(-dt / 0.04));
-
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${isMouseDown && CONFIG.clickEffect ? 1.4 : 1})`;
-
-        box.style.width = `${boxW.toFixed(1)}px`;
-        box.style.height = `${boxH.toFixed(1)}px`;
-        box.style.transform = `translate3d(${boxX.toFixed(1)}px, ${boxY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-
-        const rPx = `${radius.toFixed(1)}px`;
-        corners.tl.style.borderTopLeftRadius = rPx;
-        corners.tr.style.borderTopRightRadius = rPx;
-        corners.bl.style.borderBottomLeftRadius = rPx;
-        corners.br.style.borderBottomRightRadius = rPx;
-
-        if (CONFIG.showLabel && activeTarget) {
-          labelEl.style.transform = `translate3d(${boxX.toFixed(1)}px, ${(boxY + boxH / 2 + 10).toFixed(1)}px, 0) translate(-50%, 0)`;
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    })();
   </script>
 </body>
 </html>
